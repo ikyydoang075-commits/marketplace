@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Kelola Barang</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-container { padding: 20px; max-width: 800px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; color: #64748b; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; box-sizing: border-box; }
+        
+        .inventory-table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
+        .inventory-table th { background: #f8fafc; padding: 15px; text-align: left; font-size: 13px; color: #64748b; border-bottom: 2px solid #f1f5f9; }
+        .inventory-table td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        
+        .badge-stok { padding: 4px 8px; background: #dcfce7; color: #15803d; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .btn-logout { background: #fee2e2; color: #ef4444; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body style="background: #f8fafc;">
+
+    <nav class="nav">
+        <div style="font-weight: bold; color: var(--primary); font-size: 18px;">ADMIN PANEL</div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </nav>
+
+    <div class="admin-container">
+        <div class="card">
+            <h2 style="margin-top: 0; font-size: 18px; color: #1e293b;">Tambah Produk Baru</h2>
+            <div class="form-group">
+                <label>Nama Produk</label>
+                <input type="text" id="pName" placeholder="Contoh: Cimol Bojot Original">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="form-group" style="flex: 2;">
+                    <label>Harga (Rp)</label>
+                    <input type="number" id="pPrice" placeholder="15000">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>Stok</label>
+                    <input type="number" id="pStock" placeholder="50">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Foto Produk</label>
+                <input type="file" id="pImage" accept="image/*">
+            </div>
+            <button class="btn-action" onclick="saveProduct()" style="width: 100%; margin-top: 10px;">SIMPAN PRODUK</button>
+        </div>
+
+        <h3 style="color: #1e293b; font-size: 16px; margin-bottom: 10px;">Gudang Barang</h3>
+        <div style="overflow-x: auto;">
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Produk</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryList">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Pastikan tabel langsung muncul saat halaman dimuat
+        window.onload = function() {
+            tampilTabel();
+        };
+    </script>
+</body>
+</html>

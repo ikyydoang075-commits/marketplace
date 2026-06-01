@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .detail-container { background: white; min-height: 100vh; padding-bottom: 80px; }
+        .back-btn { position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.5); color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: bold; z-index: 10; }
+        .main-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #f1f5f9; }
+        .info-section { padding: 20px; }
+        .price-large { font-size: 24px; font-weight: bold; color: var(--orange); margin-bottom: 5px; }
+        .name-large { font-size: 18px; color: #1e293b; margin-bottom: 15px; line-height: 1.4; font-weight: 500; }
+        
+        /* Bar Navigasi Bawah ala Tokopedia */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; z-index: 100; }
+        .btn-cart { flex: 1; padding: 12px; border: 1px solid var(--primary); color: var(--primary); background: white; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-buy { flex: 1; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-cart:active, .btn-buy:active { transform: scale(0.95); }
+        
+        /* Gaya untuk stok habis */
+        .out-of-stock { background: #e2e8f0 !important; color: #94a3b8 !important; cursor: not-allowed !important; }
+    </style>
+</head>
+<body>
+    <div class="detail-container">
+        <a href="index.html" class="back-btn">←</a>
+        
+        <div id="detailContent">
+            </div>
+        
+        <div class="bottom-nav">
+            <button id="btnCart" class="btn-cart" onclick="tambahKeKeranjang()">+ Keranjang</button>
+            <button id="btnBuy" class="btn-buy" onclick="beliSekarang()">Beli Sekarang</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const productIndex = params.get('id');
+        
+        // Ambil database produk
+        let dataProduk = JSON.parse(localStorage.getItem('mktData')) || [];
+        const p = dataProduk[productIndex];
+
+        if (p) {
+            const isHabis = parseInt(p.stok) <= 0;
+            
+            document.getElementById('detailContent').innerHTML = `
+                <img src="${p.foto || 'https://via.placeholder.com/400'}" class="main-img">
+                <div class="info-section">
+                    <div class="price-large">Rp ${parseInt(p.harga).toLocaleString()}</div>
+                    <div class="name-large">${p.nama}</div>
+                    
+                    <div style="padding: 15px 0; border-top: 1px solid #f1f5f9; margin-top: 10px;">
+                        <h3 style="font-size: 15px; margin-bottom: 8px;">Detail Produk</h3>
+                        <p style="color: ${isHabis ? '#ef4444' : '#64748b'}; font-size: 14px; margin: 4px 0;">
+                            <b>Stok:</b> ${isHabis ? 'Stok Habis' : p.stok + ' unit'}
+                        </p>
+                        <p style="color: #64748b; font-size: 14px; line-height: 1.5;">
+                            Barang ini adalah produk unggulan berkualitas tinggi. 
+                            Dapatkan sekarang sebelum kehabisan!
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            // Nonaktifkan tombol jika stok habis
+            if (isHabis) {
+                const b1 = document.getElementById('btnCart');
+                const b2 = document.getElementById('btnBuy');
+                b1.classList.add('out-of-stock');
+                b2.classList.add('out-of-stock');
+                b1.disabled = true;
+                b2.disabled = true;
+                b2.innerText = "Stok Habis";
+            }
+        }
+
+        // 1. Fungsi Tambah ke Keranjang
+        function tambahKeKeranjang() {
+            if (!p) return;
+            let keranjang = JSON.parse(localStorage.getItem('mktCart')) || [];
+            keranjang.push({ nama: p.nama, harga: p.harga, foto: p.foto });
+            localStorage.setItem('mktCart', JSON.stringify(keranjang));
+            
+            if(confirm("Berhasil masuk keranjang! Mau lihat keranjang?")) {
+                window.location.href = 'keranjang.html';
+            }
+        }
+
+        // 2. FUNGSI BARU: BELI SEKARANG (Potong Stok Langsung)
+        function beliSekarang() {
+            if (!p) return;
+            
+            let stokSekarang = parseInt(p.stok);
+            if (stokSekarang <= 0) return alert("Maaf, stok sudah habis!");
+
+            if (confirm(`Konfirmasi pembelian ${p.nama}? Stok akan otomatis berkurang.`)) {
+                // Kurangi stok di database pusat (mktData)
+                dataProduk[productIndex].stok = stokSekarang - 1;
+                
+                // Simpan kembali ke localStorage
+                localStorage.setItem('mktData', JSON.stringify(dataProduk));
+
+                alert("Pembelian Berhasil! Terima kasih sudah belanja.");
+                
+                // Langsung balik ke katalog untuk lihat stok terbaru
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

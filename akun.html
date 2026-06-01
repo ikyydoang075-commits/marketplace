@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akun Saya - Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root { --primary: #00aa5b; --dark: #1e293b; --gray: #64748b; }
+        body { background: #f8fafc; margin: 0; padding-bottom: 80px; font-family: sans-serif; }
+
+        /* Header Profil */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), #00d471);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+        }
+        .avatar {
+            width: 80px; height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid white;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 35px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Menu List */
+        .menu-container { padding: 20px; }
+        .menu-group {
+            background: white; border-radius: 15px;
+            overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .menu-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid #f1f5f9;
+            cursor: pointer; transition: 0.2s;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:active { background: #f8fafc; }
+        .menu-text { font-size: 14px; color: var(--dark); font-weight: 500; }
+
+        /* Modal System */
+        #modalFitur {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.6);
+            z-index: 10000; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 400px;
+            padding: 25px; border-radius: 20px; text-align: center;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Bottom Nav */
+        .bottom-nav-main {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: 65px; background: white; display: flex;
+            justify-content: space-around; align-items: center;
+            border-top: 1px solid #e2e8f0; z-index: 999;
+        }
+        .nav-item { text-decoration: none; display: flex; flex-direction: column; align-items: center; color: #94a3b8; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 20px; }
+        .nav-label { font-size: 11px; font-weight: bold; margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="profile-header">
+        <div class="avatar">👤</div>
+        <h2 id="userName" style="margin:0; font-size:20px;">User</h2>
+        <p id="userRole" style="margin:0; font-size:12px; opacity:0.9;">PEMBELI</p>
+    </div>
+
+    <div class="menu-container">
+        <div class="menu-group">
+            <div class="menu-item" onclick="bukaPesanan()">
+                <span class="menu-text">📦 Pesanan Saya</span>
+                <span style="color:#cbd5e1">></span>
+            </div>
+            <div class="menu-item" onclick="bukaModal('Alamat Pengiriman', 'Jl. Bojot No. 44, Garut, Jawa Barat.')">
+                <span class="menu-text">📍 Alamat Pengiriman</span>
+                <span style="color:#cbd5e1">></span>
+            </div>
+            <div class="menu-item" onclick="bukaModal('Penilaian Produk', 'Belum ada produk yang perlu dinilai saat ini.')">
+                <span class="menu-text">⭐ Penilaian Produk</span>
+                <span style="color:#cbd5e1">></span>
+            </div>
+        </div>
+
+        <div class="menu-group">
+            <div class="menu-item" onclick="bukaModal('Pengaturan Akun', 'Fitur ubah profil dan keamanan akan tersedia pada update berikutnya.')">
+                <span class="menu-text">⚙️ Pengaturan Akun</span>
+                <span style="color:#cbd5e1">></span>
+            </div>
+            <div class="menu-item" onclick="logout()" style="color:#ef4444; font-weight:bold;">
+                <span>🚪 Keluar (Logout)</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalFitur">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-top:0; color:var(--dark);"></h3>
+            <div id="modalBody" style="color:var(--gray); font-size:14px; margin:15px 0;"></div>
+            <button onclick="tutupModal()" style="background:var(--primary); color:white; border:none; padding:12px; border-radius:10px; width:100%; font-weight:bold;">Tutup</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav-main">
+        <a href="beranda.html" class="nav-item">
+            <span class="nav-icon">🏠</span><span class="nav-label">Beranda</span>
+        </a>
+        <a href="index.html" class="nav-item">
+            <span class="nav-icon">🛍️</span><span class="nav-label">List Item</span>
+        </a>
+        <a href="akun.html" class="nav-item active">
+            <span class="nav-icon">👤</span><span class="nav-label">Akun</span>
+        </a>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Tampilkan Nama User dari Login
+        window.onload = function() {
+            const dataUser = JSON.parse(localStorage.getItem('userLogin'));
+            if (dataUser) {
+                document.getElementById('userName').innerText = dataUser.user;
+                document.getElementById('userRole').innerText = dataUser.role.toUpperCase();
+            }
+        };
+
+        // Fungsi Modal Umum
+        function bukaModal(judul, isi) {
+            document.getElementById('modalTitle').innerText = judul;
+            document.getElementById('modalBody').innerText = isi;
+            document.getElementById('modalFitur').style.display = 'flex';
+        }
+
+        // Fungsi Khusus List Pesanan
+        function bukaPesanan() {
+            document.getElementById('modalTitle').innerText = 'Pesanan Saya';
+            const history = JSON.parse(localStorage.getItem('mktHistory')) || [];
+            const body = document.getElementById('modalBody');
+
+            if (history.length === 0) {
+                body.innerHTML = 'Belum ada riwayat pesanan.';
+            } else {
+                body.innerHTML = `
+                    <div style="max-height:300px; overflow-y:auto; text-align:left;">
+                        ${history.map(p => `
+                            <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+                                <img src="${p.foto || 'https://via.placeholder.com/50'}" style="width:45px; height:45px; border-radius:8px; object-fit:cover;">
+                                <div style="flex:1">
+                                    <div style="font-weight:bold; color:#1e293b; font-size:13px;">${p.nama}</div>
+                                    <div style="color:var(--primary); font-size:12px; font-weight:bold;">Rp ${parseInt(p.harga).toLocaleString()}</div>
+                                </div>
+                                <span style="font-size:9px; background:#dcfce7; color:#15803d; padding:3px 6px; border-radius:5px; font-weight:bold;">SELESAI</span>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+            document.getElementById('modalFitur').style.display = 'flex';
+        }
+
+        function tutupModal() {
+            document.getElementById('modalFitur').style.display = 'none';
+        }
+
+        function logout() {
+            if(confirm("Keluar dari akun?")) {
+                localStorage.removeItem('userLogin');
+                window.location.replace('login.html');
+            }
+        }
+    </script>
+</body>
+</html>

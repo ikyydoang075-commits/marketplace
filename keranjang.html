@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cart-container { padding-bottom: 120px; background: #f8fafc; min-height: 100vh; }
+        
+        .cart-item { 
+            display: flex; 
+            gap: 12px; 
+            padding: 15px; 
+            background: white; 
+            margin-bottom: 8px; 
+            align-items: center;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        /* Checkbox ala Shopee */
+        .check-box { 
+            width: 20px; 
+            height: 20px; 
+            accent-color: var(--primary); 
+            cursor: pointer; 
+        }
+
+        .cart-img { width: 85px; height: 85px; border-radius: 10px; object-fit: cover; border: 1px solid #f1f5f9; }
+        
+        .cart-info { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+        
+        .cart-name { font-size: 14px; font-weight: 500; color: #334155; line-height: 1.4; }
+        
+        .cart-price { color: var(--orange); font-weight: 800; font-size: 16px; margin-bottom: 5px; }
+        
+        /* Kontrol Jumlah Barang */
+        .qty-control { display: flex; align-items: center; gap: 0; border: 1px solid #e2e8f0; border-radius: 6px; width: fit-content; overflow: hidden; }
+        
+        .qty-btn { 
+            width: 30px; 
+            height: 30px; 
+            border: none; 
+            background: white; 
+            cursor: pointer; 
+            font-size: 16px;
+            color: #64748b;
+        }
+        
+        .qty-btn:hover { background: #f1f5f9; }
+        
+        .qty-val { 
+            width: 40px; 
+            text-align: center; 
+            font-size: 14px; 
+            border-left: 1px solid #e2e8f0; 
+            border-right: 1px solid #e2e8f0; 
+        }
+
+        /* Bar Checkout Bawah */
+        .checkout-box { 
+            position: fixed; 
+            bottom: 0; left: 0; right: 0; 
+            background: white; 
+            padding: 15px 20px; 
+            border-top: 1px solid #e2e8f0; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.05); 
+            z-index: 1000;
+        }
+
+        .total-info p { margin: 0; font-size: 12px; color: #64748b; }
+        .total-info h4 { margin: 0; color: var(--orange); font-size: 18px; font-weight: 800; }
+        
+        .btn-checkout { 
+            width: 140px; 
+            padding: 12px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: bold; 
+            cursor: pointer;
+        }
+        
+        .btn-checkout:disabled { background: #cbd5e1; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <a href="index.html" style="text-decoration: none; font-size: 20px; color: var(--dark);">←</a>
+            <div style="font-weight: bold; font-size: 18px;">Keranjang</div>
+        </div>
+    </nav>
+
+    <div id="cartList" class="cart-container">
+        </div>
+
+    <div class="checkout-box">
+        <div class="total-info">
+            <p id="itemCount">Total (0 Barang)</p>
+            <h4 id="totalHarga">Rp 0</h4>
+        </div>
+        <button id="btnCheckout" class="btn-checkout" onclick="prosesCheckout()" disabled>Checkout</button>
+    </div>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('mktCart')) || [];
+
+        function muatKeranjang() {
+            const box = document.getElementById('cartList');
+            
+            if (cart.length === 0) {
+                box.innerHTML = `
+                    <div style="text-align:center; padding:100px 20px; color:#94a3b8;">
+                        <div style="font-size: 60px; margin-bottom: 10px;">🛒</div>
+                        <p>Keranjangmu masih kosong.</p>
+                        <a href="index.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">Mulai Belanja</a>
+                    </div>`;
+                updateTotal();
+                return;
+            }
+
+            box.innerHTML = cart.map((item, i) => `
+                <div class="cart-item">
+                    <input type="checkbox" class="check-box" onchange="updateTotal()" data-index="${i}">
+                    <img src="${item.foto || 'https://via.placeholder.com/80'}" class="cart-img">
+                    <div class="cart-info">
+                        <div class="cart-name">${item.nama}</div>
+                        <div class="cart-price">Rp ${parseInt(item.harga).toLocaleString()}</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="ubahQty(${i}, -1)">-</button>
+                                <div class="qty-val">${item.qty || 1}</div>
+                                <button class="qty-btn" onclick="ubahQty(${i}, 1)">+</button>
+                            </div>
+                            <button onclick="hapusItem(${i})" style="border:none; background:none; color:#ef4444; font-size:18px; cursor:pointer;">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            updateTotal();
+        }
+
+        // Fungsi Tambah/Kurang Jumlah
+        function ubahQty(index, delta) {
+            let currentQty = cart[index].qty || 1;
+            let newQty = currentQty + delta;
+            
+            if (newQty > 0) {
+                cart[index].qty = newQty;
+                localStorage.setItem('mktCart', JSON.stringify(cart));
+                muatKeranjang();
+            }
+        }
+
+        // Fungsi Hitung Total Harga Berdasarkan yang Dicentang
+        function updateTotal() {
+            const checkboxes = document.querySelectorAll('.check-box');
+            let total = 0;
+            let count = 0;
+
+            checkboxes.forEach((cb, i) => {
+                if (cb.checked) {
+                    const item = cart[i];
+                    total += (parseInt(item.harga) * (item.qty || 1));
+                    count++;
+                }
+            });
+
+            document.getElementById('totalHarga').innerText = `Rp ${total.toLocaleString()}`;
+            document.getElementById('itemCount').innerText = `Total (${count} Barang)`;
+            document.getElementById('btnCheckout').disabled = count === 0;
+        }
+
+        function hapusItem(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('mktCart', JSON.stringify(cart));
+            muatKeranjang();
+        }
+
+        // Fungsi Checkout Berdasarkan Pilihan
+        function prosesCheckout() {
+            const checkboxes = document.querySelectorAll('.check-box');
+            let dataProduk = JSON.parse(localStorage.getItem('mktData')) || [];
+            let itemsToBuy = [];
+            
+            // 1. Kumpulkan barang yang dicentang saja
+            checkboxes.forEach((cb, i) => {
+                if (cb.checked) {
+                    itemsToBuy.push({ ...cart[i], originalIndexInCart: i });
+                }
+            });
+
+            if (confirm(`Konfirmasi pembelian ${itemsToBuy.length} barang?`)) {
+                // 2. Kurangi stok di database pusat
+                itemsToBuy.forEach(item => {
+                    let idx = dataProduk.findIndex(p => p.nama === item.nama);
+                    if (idx !== -1) {
+                        let stokLama = parseInt(dataProduk[idx].stok);
+                        dataProduk[idx].stok = stokLama - (item.qty || 1);
+                    }
+                });
+
+                // 3. Hapus barang yang sudah dibeli dari keranjang
+                // Sortir index dari yang terbesar agar hapus array tidak berantakan
+                const sortedIndices = itemsToBuy.map(it => it.originalIndexInCart).sort((a,b) => b-a);
+                sortedIndices.forEach(idx => cart.splice(idx, 1));
+
+                // 4. Update semua penyimpanan
+                localStorage.setItem('mktData', JSON.stringify(dataProduk));
+                localStorage.setItem('mktCart', JSON.stringify(cart));
+
+                alert("Checkout Berhasil! Stok pusat otomatis berkurang.");
+                window.location.href = 'index.html';
+            }
+        }
+
+        window.onload = muatKeranjang;
+    </script>
+</body>
+</html>

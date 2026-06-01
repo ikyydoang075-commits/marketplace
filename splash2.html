@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CimolBojotAa - Marketplace</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Khusus Splash Screen */
+        .splash-body {
+            margin: 0;
+            padding: 0;
+            background: var(--white);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s ease-out;
+        }
+
+        /* Ikon Logo Kotak Melengkung ala Shopee/Tokopedia */
+        .logo-icon {
+            width: 90px;
+            height: 90px;
+            background: var(--primary);
+            border-radius: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 170, 91, 0.25);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .logo-icon span {
+            color: white;
+            font-size: 45px;
+            font-weight: 900;
+            font-family: 'Arial Black', sans-serif;
+        }
+
+        .brand-name {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 3px;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        /* Animasi Loading Bar di Bawah */
+        .loader-wrapper {
+            position: absolute;
+            bottom: 50px;
+            width: 120px;
+            height: 3px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loader-bar {
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            transform: translateX(-100%);
+            animation: loadingMove 2s forwards ease-in-out;
+        }
+
+        /* Keyframes Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes loadingMove {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Transisi Keluar */
+        .fade-out {
+            opacity: 0;
+            transition: 0.8s ease-in-out;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="splash-body">
+
+    <div class="logo-container" id="splashContent">
+        <div class="logo-icon">
+            <span>M</span>
+        </div>
+        <h1 class="brand-name">Marketplace</h1>
+        <p class="tagline">Solusi Belanja Kebutuhanmu</p>
+    </div>
+
+    <div class="loader-wrapper">
+        <div class="loader-bar"></div>
+    </div>
+
+    <script>
+        // Logika Perpindahan Halaman
+        window.onload = () => {
+            setTimeout(() => {
+                // Tambahkan efek fade out sebelum pindah
+                document.getElementById('splashContent').parentElement.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    // Pindah ke halaman login
+                    window.location.href = 'login.html';
+                }, 800);
+                
+            }, 2500); // Tampil selama 2.5 detik
+        };
+    </script>
+</body>
+</html>
